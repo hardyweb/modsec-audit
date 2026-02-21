@@ -14,7 +14,7 @@ A tool for analyzing ModSecurity audit logs with statistics, GeoIP lookups, and 
 ## Usage
 
 ```
-modsec-audit.exe -logfile=/path/to/modsec_audit.log [options]
+modsec-audit -logfile=/path/to/modsec_audit.log [options]
 ```
 
 ### Options
@@ -32,32 +32,32 @@ modsec-audit.exe -logfile=/path/to/modsec_audit.log [options]
 
 Parse all alerts:
 ```
-modsec-audit.exe -logfile=modsec_audit.log
+modsec-audit -logfile=modsec_audit.log
 ```
 
 Parse alerts within a date range:
 ```
-modsec-audit.exe -logfile=modsec_audit.log -start=2023-01-01 -end=2023-12-31
+modsec-audit -logfile=modsec_audit.log -start=2023-01-01 -end=2023-12-31
 ```
 
 Parse alerts with GeoIP lookups:
 ```
-modsec-audit.exe -logfile=modsec_audit.log -geoip=GeoLite2-City.mmdb
+modsec-audit -logfile=modsec_audit.log -geoip=GeoLite2-City.mmdb
 ```
 
 Generate statistics and save to file:
 ```
-modsec-audit.exe -logfile=modsec_audit.log -stats=statistics.json
+modsec-audit -logfile=modsec_audit.log -stats=statistics.json
 ```
 
 Start dashboard after processing:
 ```
-modsec-audit.exe -logfile=modsec_audit.log -dashboard
+modsec-audit -logfile=modsec_audit.log -dashboard
 ```
 
 Periodically parse the log file:
 ```
-modsec-audit.exe -logfile=/var/www/modsec_audit.log.1 -periodic -interval=30s
+modsec-audit -logfile=/var/www/modsec_audit.log.1 -periodic -interval=30s
 ```
 
 ## Windows Usage
