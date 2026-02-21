@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ModSec Alerts Dashboard</title>
+    <meta name="viewport" content="width=device-width" />
+     <meta charset="UTF-8">
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+  <style>
+    body { font-family: sans-serif; padding: 1rem; background: #f5f5f5; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 2rem; }
+    th, td { padding: 8px; border: 1px solid #ccc; }
+    th { background: #eee; }
+    tr.false-positive { background-color: #ffe5e5; }
+    .stats-container { display: flex; flex-wrap: wrap; gap: 2rem; }
+    .stat-box { background: white; padding: 1rem; border-radius: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex: 1; min-width: 250px; }
+    .stat-title { font-weight: bold; margin-bottom: 0.5rem; }
+    .stat-value { font-size: 1.5rem; }
+    .flag { font-size: 1.2em; margin-right: 5px; }
+    .country-cell { display: flex; align-items: center; }
+    .dataTables_wrapper { margin-top: 1rem; }
+    .dataTables_filter input { padding: 5px; margin-left: 5px; }
+    .dataTables_length select { padding: 5px; }
+    .dataTables_info { margin-top: 10px; }
+    .dataTables_paginate { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h2>ModSecurity Alerts Dashboard</h2>
+  
+  <!-- Statistics Summary -->
+  <div class="stats-container">
+    <div class="stat-box">
+      <div class="stat-title">Total Alerts</div>
+      <div class="stat-value">{{.Stats.TotalAlerts}}</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-title">False Positives</div>
+      <div class="stat-value">{{.Stats.FalsePositives}}</div>
+    </div>
+  </div>
+
+  <!-- Severity Counts -->
+  {{if .Stats.SeverityCounts}}
+  <h3>Alerts by Severity</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Severity</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range $severity, $count := .Stats.SeverityCounts}}
+      <tr>
+        <td>{{$severity}}</td>
+        <td>{{$count}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{end}}
+
+  <!-- Top Countries -->
+  {{if .Stats.TopCountries}}
+  <h3>Top Countries</h3>
+   
+  <table>
+    <thead>
+      <tr>
+        <th>Country</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range $country, $count := .Stats.TopCountries}}
+      <tr>
+        <td><span class="flag">{{getFlagEmoji $country}}</span> {{$country}}</td>
+        <td>{{$count}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+     
+  {{end}}
+
+  <!-- Top IPs -->
+  {{if .Stats.TopIPs}}
+  <h3>Top IPs</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>IP</th>
+        <th>Country</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range $ip, $count := .Stats.TopIPs}}
+      {{$country := getCountryForIP $ip $.Alerts}}
+      <tr>
+        <td>{{$ip}}</td>
+        <td class="country-cell">
+          {{if $country}}
+            <span class="flag">{{getFlagEmoji $country}}</span> {{$country}}
+          {{else}}
+            N/A
+          {{end}}
+        </td>
+        <td>{{$count}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{end}}
+
+  <!-- Alerts Table -->
+  <h3>Alerts Details</h3>
+    <div style="overflow-x:auto;">
+  <table id="alertsTable" class="display">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>IP</th>
+        <th>Country</th>
+        <th>City</th>
+        <th>Rule ID</th>
+        <th>Severity</th>
+        <th>Action</th>
+        <th>Message</th>
+        <th>False Positive</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{range .Alerts}}
+      <tr {{if .IsFalsePositive}}class="false-positive"{{end}}>
+        <td>{{.Timestamp}}</td>
+        <td>{{.IP}}</td>
+        <td class="country-cell">
+          {{if .Country}}
+            <span class="flag">{{getFlagEmoji .Country}}</span> {{.Country}}
+          {{else}}
+            N/A
+          {{end}}
+        </td>
+        <td>{{.City}}</td>
+        <td>{{.RuleID}}</td>
+        <td>{{.Severity}}</td>
+        <td>{{.Action}}</td>
+        <td>{{.Message}}</td>
+        <td>{{if .IsFalsePositive}}Yes{{end}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+  </div>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <script>
+    // Auto-refresh every 30 seconds
+    setTimeout(function(){
+      location.reload();
+    }, 30000);
+
+    $(document).ready(function() {
+      $('#alertsTable').DataTable({
+        "pageLength": 25,
+        "responsive": true,
+        "order": [[ 0, "desc" ]], // Sort by timestamp descending by default
+        "columnDefs": [
+          { "orderable": true, "targets": [0, 1, 2, 3, 4, 5] },
+          { "searchable": true, "targets": [0, 1, 2, 3, 4, 5] }
+        ]
+      });
+    });
+  </script>
+</body>
+</html>
